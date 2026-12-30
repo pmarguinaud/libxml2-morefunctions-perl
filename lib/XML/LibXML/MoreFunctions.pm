@@ -192,11 +192,11 @@ L<https://www.w3.org/TR/xpath-functions/>
 
 =head1 AUTHOR
 
-Philippe Marguinaud, E<lt>phi001@E<gt>
+Philippe Marguinaud, E<lt>PHILOU@cpan.orgE<gt>
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (C) 2021 by Philippe Marguinaud
+Copyright (C) 2021-2026 by Philippe Marguinaud
 
 This library is free software; you can redistribute it and/or modify
 it under the same terms as Perl itself, either Perl version 5.30.0 or,

@@ -12,17 +12,10 @@
 
 #include <libxml/xmlmemory.h>
 #include <libxml/tree.h>
-#include <libxml/valid.h>
 #include <libxml/xpath.h>
 #include <libxml/xpathInternals.h>
-#include <libxml/parserInternals.h>
 #include <libxml/hash.h>
-#include <libxml/xpointer.h>
-#include <libxml/debugXML.h>
 #include <libxml/xmlerror.h>
-#include <libxml/threads.h>
-#include <libxml/globals.h>
-#include <libxml/pattern.h>
 
 
 static void
