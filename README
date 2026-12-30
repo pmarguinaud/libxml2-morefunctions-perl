@@ -2,10 +2,22 @@ XML::LibXML::MoreFunctions
 ==========================
 
 libxml2 implements XPath 1.0. This module adds some functions of later versions
-of XPath, written in C, to an XML::LibXML::XPathContext:
+of XPath to an XML::LibXML::XPathContext:
 
+  matches (string, pattern, flags?)
+  replace (string, pattern, replacement, flags?)
+  lower-case (string)
+  upper-case (string)
+  compare (string, string)
+  contains-token (node-set or string, token)
   ends-with (string, string)
   string-join (node-set, string?)
+  distinct-values (node-set)
+  min (node-set)
+  max (node-set)
+  avg (node-set)
+  abs (number)
+  round-half-to-even (number, precision?)
 
 EXAMPLE
 
