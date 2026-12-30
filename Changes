@@ -1,5 +1,9 @@
 Revision history for Perl extension MoreFunctions.
 
+0.03  Wed Dec 30 2026
+	- new functions: matches, replace, lower-case, upper-case, compare,
+	  contains-token, distinct-values, min, max, avg, abs, round-half-to-even
+
 0.02  Wed Dec 30 2026
 	- string-join: fix heap overflow, crashes and memory leak; use the string
 	  value of all kinds of nodes (elements and attributes were not handled)
