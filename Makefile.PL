@@ -1,19 +1,26 @@
 use 5.030000;
+use strict;
+use warnings;
 use ExtUtils::MakeMaker;
-# See lib/ExtUtils/MakeMaker.pm for details of how to influence
-# the contents of the Makefile that is written.
-WriteMakefile(
-    NAME              => 'XML::LibXML::MoreFunctions',
-    VERSION_FROM      => 'lib/XML/LibXML/MoreFunctions.pm', # finds $VERSION, requires EU::MM from perl >= 5.5
-    PREREQ_PM         => {}, # e.g., Module::Name => 1.1
-    ABSTRACT_FROM     => 'lib/XML/LibXML/MoreFunctions.pm', # retrieve abstract from module
-    AUTHOR            => 'Philippe Marguinaud <phi001@>',
-    #LICENSE           => 'perl',
-    #Value must be from legacy list of licenses here
-    #http://search.cpan.org/perldoc?Module%3A%3ABuild%3A%3AAPI
-    LIBS              => ['-lxml2'], # e.g., '-lm'
-    DEFINE            => '', # e.g., '-DHAVE_SOMETHING'
-    INC               => '-I/usr/include/libxml2', # e.g., '-I. -I/usr/include/other'
-	# Un-comment this if you add C files to link with later:
-    # OBJECT            => '$(O_FILES)', # link all the C files too
+
+# Same libxml2 as XML::LibXML : ask xml2-config, use the standard location otherwise
+
+chomp (my $inc  = `xml2-config --cflags 2>/dev/null` // '');
+chomp (my $libs = `xml2-config --libs 2>/dev/null` // '');
+
+$inc  ||= '-I/usr/include/libxml2';
+$libs ||= '-lxml2';
+
+&WriteMakefile
+(
+  NAME             => 'XML::LibXML::MoreFunctions',
+  VERSION_FROM     => 'lib/XML/LibXML/MoreFunctions.pm',
+  ABSTRACT_FROM    => 'lib/XML/LibXML/MoreFunctions.pm',
+  AUTHOR           => 'Philippe Marguinaud <phi001@>',
+  LICENSE          => 'perl_5',
+  MIN_PERL_VERSION => '5.030000',
+  PREREQ_PM        => { 'XML::LibXML' => 0 },
+  TEST_REQUIRES    => { 'Test::More' => 0 },
+  LIBS             => [$libs],
+  INC              => $inc,
 );

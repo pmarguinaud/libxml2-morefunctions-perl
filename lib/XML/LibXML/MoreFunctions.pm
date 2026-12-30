@@ -4,71 +4,65 @@ use 5.030000;
 use strict;
 use warnings;
 
-require Exporter;
+use XML::LibXML;
 
-our @ISA = qw(Exporter);
-
-# Items to export into callers namespace by default. Note: do not export
-# names by default without a very good reason. Use EXPORT_OK instead.
-# Do not simply export all your public functions/methods/constants.
-
-# This allows declaration	use XML::LibXML::MoreFunctions ':all';
-# If you do not need this, moving things directly into @EXPORT or @EXPORT_OK
-# will save memory.
-our %EXPORT_TAGS = ( 'all' => [ qw(
-	
-) ] );
-
-our @EXPORT_OK = ( @{ $EXPORT_TAGS{'all'} } );
-
-our @EXPORT = qw(
-	
-);
-
-our $VERSION = '0.01';
+our $VERSION = '0.02';
 
 require XSLoader;
-XSLoader::load('XML::LibXML::MoreFunctions', $VERSION);
-
-# Preloaded methods go here.
+XSLoader::load ('XML::LibXML::MoreFunctions', $VERSION);
 
 1;
+
 __END__
-# Below is stub documentation for your module. You'd better edit it!
+
+=encoding utf8
 
 =head1 NAME
 
-XML::LibXML::MoreFunctions - Perl extension for blah blah blah
+XML::LibXML::MoreFunctions - More XPath functions for XML::LibXML
 
 =head1 SYNOPSIS
 
+  use XML::LibXML;
   use XML::LibXML::MoreFunctions;
-  blah blah blah
+
+  my $xpc = 'XML::LibXML::XPathContext'->new ();
+  $xpc->registerNs (f => 'http://fxtran.net/#syntax');
+
+  &XML::LibXML::MoreFunctions::registerFunctions ($xpc);
+
+  my @stmt = $xpc->findnodes ('.//f:*[ends-with (name (),"-stmt")]', $doc);
+  my @expr = $xpc->findnodes ('.//f:named-E[string-join (./f:N/f:n/text ())="PQLCONV"]', $doc);
 
 =head1 DESCRIPTION
 
-Stub documentation for XML::LibXML::MoreFunctions, created by h2xs. It looks like the
-author of the extension was negligent enough to leave the stub
-unedited.
+libxml2 implements XPath 1.0. This module adds some functions of later versions
+of XPath, written in C, to an C<XML::LibXML::XPathContext>.
 
-Blah blah blah.
+=head2 registerFunctions ($xpc)
 
-=head2 EXPORT
+Make the functions below available, without a prefix, in the expressions evaluated
+with C<$xpc>. This has to be done for each context. Dies if C<$xpc> is not an
+C<XML::LibXML::XPathContext>. Nothing is exported.
 
-None by default.
+=head1 XPATH FUNCTIONS
 
+=head2 ends-with (string, string)
 
+True if the first string ends with the second one. Always true if the second one is empty.
+
+=head2 string-join (node-set, string?)
+
+Concatenate the string values of the nodes, in document order, separated by the second
+argument (default is the empty string). All kinds of nodes are accepted: elements, attributes,
+text, etc. Nodes whose value is empty count as items, and get a separator.
+
+The first argument has to be a node-set: XPath 1.0 has no sequences of strings.
 
 =head1 SEE ALSO
 
-Mention other useful documentation such as the documentation of
-related modules or operating system documentation (such as man pages
-in UNIX), or any relevant external documentation such as RFCs or
-standards.
-
-If you have a mailing list set up for your module, mention it here.
-
-If you have a web site set up for your module, mention it here.
+L<XML::LibXML>, L<XML::LibXML::XPathContext>,
+L<https://www.w3.org/TR/xpath-functions/>
 
 =head1 AUTHOR
 
@@ -81,6 +75,5 @@ Copyright (C) 2021 by Philippe Marguinaud
 This library is free software; you can redistribute it and/or modify
 it under the same terms as Perl itself, either Perl version 5.30.0 or,
 at your option, any later version of Perl 5 you may have available.
-
 
 =cut
