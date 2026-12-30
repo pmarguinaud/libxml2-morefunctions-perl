@@ -59,20 +59,17 @@ xmlXPathEndsWithFunction (xmlXPathParserContextPtr ctxt, int nargs)
 
 
 static void
-xmlXPathStringJoinFunction(xmlXPathParserContextPtr ctxt, int nargs) 
+xmlXPathStringJoinFunction (xmlXPathParserContextPtr ctxt, int nargs) 
 {
   xmlXPathObjectPtr nodeset = NULL, separator = NULL;
+  xmlBufferPtr buf = NULL;
   xmlChar * res = NULL; 
-  const xmlChar * sep = NULL;
+  int i;
 
-  switch (nargs)
-    {
-      case 1:
-        CHECK_ARITY(1);
-        break;
-      default:
-        CHECK_ARITY(2);
-    }
+  if ((nargs != 1) && (nargs != 2))
+    XP_ERROR (XPATH_INVALID_ARITY);
+
+  CHECK_ARITY (nargs);
 
   if (nargs == 2)
     {
@@ -86,76 +83,87 @@ xmlXPathStringJoinFunction(xmlXPathParserContextPtr ctxt, int nargs)
   if ((nodeset == NULL) ||
       ((nodeset->type != XPATH_NODESET) &&
        (nodeset->type != XPATH_XSLT_TREE)))
+    {
+      xmlXPathFreeObject (nodeset); 
+      xmlXPathFreeObject (separator); 
       XP_ERROR (XPATH_INVALID_TYPE);
-
-  if (separator != NULL) 
-    sep = separator->stringval;
-  else
-    sep = "";
-
-  if ((nodeset->nodesetval != NULL) &&
-      (nodeset->nodesetval->nodeTab != NULL)) 
-    {
-      xmlNodePtr cur;
-      
-      int len = 0, n = 0, i, j, k;
-
-      for (i = 0, n = 0; i < nodeset->nodesetval->nodeNr; i++)
-        {
-          xmlNodePtr cur = nodeset->nodesetval->nodeTab[i];
-          if (cur->content)
-            {
-              len += xmlStrlen (cur->content); 
-              n++;
-            }
-        }
-
-      len += (n - 1) * xmlStrlen (sep);
-
-      res = xmlMalloc ((len + 1) * sizeof (xmlChar));
-
-      for (i = 0, j = 0; i < nodeset->nodesetval->nodeNr; i++)
-        {
-          xmlNodePtr cur = nodeset->nodesetval->nodeTab[i];
-          if (cur->content)
-            {
-              for (k = 0; k < xmlStrlen (cur->content); k++, j++)
-                res[j] = cur->content[k];
-              for (k = 0; k < xmlStrlen (sep); k++, j++)
-                res[j] = sep[k];
-            }
-      
-        }
-
-      res[len] = 0;
-    } 
-  else 
-    {
-      res = xmlMalloc (1);
-      res[0] = 0;
     }
 
+  buf = xmlBufferCreate ();
 
-  valuePush (ctxt, xmlXPathNewString (res));
+  if (buf == NULL)
+    goto memory_error;
+
+  /* Avoid a reallocation for each item */
+  xmlBufferSetAllocationScheme (buf, XML_BUFFER_ALLOC_DOUBLEIT);
+
+  if (nodeset->nodesetval != NULL)
+    {
+      xmlXPathNodeSetSort (nodeset->nodesetval);
+
+      for (i = 0; i < nodeset->nodesetval->nodeNr; i++)
+        {
+          /* Get the string value whatever the kind of node (attributes and 
+             namespaces are not xmlNode structures) */
+          xmlChar * str = xmlXPathCastNodeToString (nodeset->nodesetval->nodeTab[i]);
+          int err = str == NULL;
+
+          if ((! err) && (i > 0) && (separator != NULL) && (separator->stringval[0] != 0))
+            err = xmlBufferCat (buf, separator->stringval) != 0;
+
+          if ((! err) && (str[0] != 0))
+            err = xmlBufferCat (buf, str) != 0;
+
+          xmlFree (str);
+
+          if (err)
+            goto memory_error;
+        }
+    }
+
+  if (xmlBufferLength (buf) > 0)
+    res = xmlBufferDetach (buf);
+  else
+    res = xmlStrdup ((const xmlChar *)"");
+
+  if (res == NULL)
+    goto memory_error;
+
+  /* The new object owns res */
+  valuePush (ctxt, xmlXPathWrapString (res));
+
+  xmlBufferFree (buf);
+  xmlXPathFreeObject (nodeset); 
+  xmlXPathFreeObject (separator); 
+
+  return;
+
+memory_error:
+
+  if (buf != NULL)
+    xmlBufferFree (buf);
 
   xmlXPathFreeObject (nodeset); 
+  xmlXPathFreeObject (separator); 
 
-  if (separator != NULL)
-    xmlXPathFreeObject (separator); 
+  XP_ERROR (XPATH_MEMORY_ERROR);
 }
 
 
 MODULE = XML::LibXML::MoreFunctions		PACKAGE = XML::LibXML::MoreFunctions		
 
+PROTOTYPES: DISABLE
 
 void
 registerFunctions (sv)
         SV * sv
-    INIT:
-        xmlXPathContextPtr ctxt = INT2PTR (xmlXPathContextPtr, SvIV (SvRV (sv)));
-        if (ctxt == NULL) 
-          croak ("XPathContext: missing xpath context\n");
+    PREINIT:
+        xmlXPathContextPtr ctxt = NULL;
     CODE:
+        if (! (sv_isobject (sv) && sv_derived_from (sv, "XML::LibXML::XPathContext")))
+          croak ("registerFunctions: argument is not an XML::LibXML::XPathContext");
+        ctxt = INT2PTR (xmlXPathContextPtr, SvIV (SvRV (sv)));
+        if (ctxt == NULL) 
+          croak ("registerFunctions: missing xpath context");
         xmlXPathRegisterFunc (ctxt, (const xmlChar *)"ends-with", xmlXPathEndsWithFunction);
         xmlXPathRegisterFunc (ctxt, (const xmlChar *)"string-join", xmlXPathStringJoinFunction);
-
