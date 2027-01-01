@@ -9,4 +9,5 @@ t/MoreFunctions.t
 t/regexp.t
 t/strings.t
 t/values.t
+t/version.t
 README
