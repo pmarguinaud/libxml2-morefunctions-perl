@@ -3,6 +3,11 @@ MANIFEST
 MoreFunctions.xs
 Changes
 lib/XML/LibXML/MoreFunctions.pm
+lib/XML/LibXML/MoreFunctions/Regexp.pm
 Makefile.PL
 t/MoreFunctions.t
+t/regexp.t
+t/strings.t
+t/values.t
+t/version.t
 README
